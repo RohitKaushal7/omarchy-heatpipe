@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dev.reuk.heatpipe",
+  "name": "heatpipe",
+  "version": "0.1.0",
+  "author": "Rohit Kaushal",
+  "license": "MIT",
+  "description": "What heatpipe runs on cloud machines: the machines, their cores and commands, and the day.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "heatpipe",
+    "description": "The machines heatpipe has up, how busy their cores are, and what runs on them.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": { "colors": "Heat", "hideWhenIdle": false },
+    "schema": [
+      {
+        "key": "colors",
+        "type": "enum",
+        "label": "Colours",
+        "options": ["Heat", "Theme"],
+        "defaultValue": "Heat",
+        "description": "Heat shows load as a thermal camera does. Theme uses the colours of your theme."
+      },
+      {
+        "key": "hideWhenIdle",
+        "type": "boolean",
+        "label": "Hide while no machine is up",
+        "defaultValue": false,
+        "description": "Off keeps the icon there in grey, so that the ones beside it don't move."
+      }
+    ]
+  }
+}
