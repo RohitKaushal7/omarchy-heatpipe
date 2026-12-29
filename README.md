@@ -51,6 +51,8 @@ omarchy plugin add git@github.com:RohitKaushal7/omarchy-heatpipe.git --enable
 omarchy bar move dev.reuk.heatpipe --section right --after omarchy.agents
 ```
 
+After `omarchy plugin update dev.reuk.heatpipe`, run `omarchy restart shell`: until then the shell goes on with the code it has loaded.
+
 ## Settings
 
 On the widget's entry in `~/.config/omarchy/shell.json`:
