@@ -22,9 +22,10 @@ click opens the panel, a right click the full `heatpipe status` in a terminal.
 
 ## In the panel
 
-- Each machine, its cores, and the commands on it, with their time and cores
+- Each machine with the account it is in, its cores, and the commands on it, with their time and cores
 - Today in one row from midnight to midnight, coloured by the busiest moment of every five minutes. Hover for the time and the load
-- The last three commands, and what this month has cost
+- The last three commands
+- What each account has cost this month, and its limit
 
 | Key       |                                              |
 | --------- | -------------------------------------------- |

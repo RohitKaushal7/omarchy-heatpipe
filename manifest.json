@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "dev.reuk.heatpipe",
   "name": "heatpipe",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": "Rohit Kaushal",
   "license": "MIT",
   "description": "What heatpipe runs on cloud machines: the machines, their cores and commands, and the day.",

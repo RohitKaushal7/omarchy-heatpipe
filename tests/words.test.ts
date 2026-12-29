@@ -70,6 +70,13 @@ test("a machine and a command in one line each", () => {
   ]);
 });
 
+test("whose account it is", () => {
+  expect(w.accountOf(machine({ account: "work" }))).toBe("work");
+  expect(w.accountOf(machine({ own: true, short: "attic", account: "attic" }))).toBe("");
+  expect([machine(), machine({ account: null })].map(w.accountOf)).toEqual(["", ""]);
+  expect([{ spent: 3.73, limit: 50 }, { spent: 0, limit: 12.5 }].map(w.spentLine)).toEqual(["$3.73 of $50", "$0.00 of $12.50"]);
+});
+
 test("the day's row has as few pieces as it has colours in a row", () => {
   expect(w.stretches([-1, -1, 0, 0, 50, -1], 12)).toEqual([
     { from: 2 / 12, to: 4 / 12, load: 0 },

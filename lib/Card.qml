@@ -64,10 +64,11 @@ PanelKeyCatcher {
     color: card.dim
     font.pixelSize: Style.font.caption
   }
-  // A name on the left and what goes with it on the right. The name gives way.
+  // A name on the left, a word more about it in small, and what goes with it on the right. The small word gives way first, then the name.
   component Pair: Item {
     id: pair
     property string name: ""
+    property string note: ""
     property string value: ""
     property color nameColor: card.ink
     property color valueColor: card.dim
@@ -75,16 +76,27 @@ PanelKeyCatcher {
     property real size: Style.font.body
     property real tracking: 0
     readonly property real lineHeight: nameText.implicitHeight
+    readonly property real room: Math.max(0, pair.width - valueText.implicitWidth - Style.space(10))
     width: parent ? parent.width : 0
     implicitHeight: Math.max(nameText.implicitHeight, valueText.implicitHeight)
     Label {
       id: nameText
-      width: Math.max(0, Math.min(implicitWidth, pair.width - valueText.implicitWidth - Style.space(10)))
+      width: Math.min(implicitWidth, pair.room)
       text: pair.name
       color: pair.nameColor
       font.pixelSize: pair.size
       font.bold: pair.strong
       font.letterSpacing: pair.tracking
+      elide: Text.ElideRight
+    }
+    Small {
+      anchors.left: nameText.right
+      anchors.leftMargin: Style.space(8)
+      anchors.baseline: nameText.baseline
+      width: Math.min(implicitWidth, pair.room - nameText.width - Style.space(8))
+      // (two letters and a dot say nothing)
+      visible: text !== "" && width > Math.min(implicitWidth - 1, Style.space(24))
+      text: pair.note
       elide: Text.ElideRight
     }
     Label {
@@ -227,20 +239,33 @@ PanelKeyCatcher {
       }
     }
 
-    PanelSeparator { visible: foot.visible; foreground: card.ink }
+    PanelSeparator { visible: month.visible; foreground: card.ink }
     Column {
-      id: foot
-      visible: !!card.detail
+      id: month
+      // (an older heatpipe doesn't say it for each account)
+      readonly property var accounts: card.detail && card.detail.month ? card.detail.month : []
+      visible: accounts.length > 0
       width: parent.width
       spacing: Style.space(6)
-      Label {
-        visible: !!card.detail && card.detail.limit !== null
-        text: visible ? Words.dollars(card.detail.spent) + " of " + Words.whole(card.detail.limit) + " this month" : ""
+      Head { name: "THIS MONTH" }
+      Repeater {
+        model: month.accounts.length
+        Pair {
+          required property int index
+          readonly property var account: month.accounts[index]
+          name: account ? account.account : ""
+          nameColor: Qt.darker(card.ink, 1.2)
+          value: account ? Words.spentLine(account) : ""
+        }
       }
-      // Only what does something now.
-      Small {
-        text: (card.host.canStop ? "x stop   " : "") + (card.host.canDelete ? "d delete   " : "") + (card.host.targets.length > 0 && !card.host.target ? "↓ choose   " : "") + "↵ full page"
-      }
+    }
+
+    PanelSeparator { visible: keys.visible; foreground: card.ink }
+    // Only what does something now.
+    Small {
+      id: keys
+      visible: !!card.detail
+      text: (card.host.canStop ? "x stop   " : "") + (card.host.canDelete ? "d delete   " : "") + (card.host.targets.length > 0 && !card.host.target ? "↓ choose   " : "") + "↵ full page"
     }
   }
 
@@ -300,6 +325,7 @@ PanelKeyCatcher {
         x: card.reach
         width: parent.width - 2 * x
         name: block.machine.short
+        note: Words.accountOf(block.machine)
         strong: true
         value: Words.machineLine(block.machine, card.host.now)
       }
