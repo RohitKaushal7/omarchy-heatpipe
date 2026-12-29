@@ -3,7 +3,7 @@
 [heatpipe](https://github.com/RohitKaushal7/heatpipe) on the [Omarchy](https://omarchy.org/) bar: whether a cloud machine is up, how hard it
 works, and what runs on it.
 
-![The panel with one machine at work](preview.png)
+![The panel with one machine at work, what the plugin does, and the five states of its icon: grey with nothing up, blue while a machine starts, in heat colours while it is busy, purple while it is idle, and red when something needs you](preview.png)
 
 ## On the bar
 
@@ -54,6 +54,8 @@ omarchy bar move dev.reuk.heatpipe --section right --after omarchy.agents
 
 After `omarchy plugin update dev.reuk.heatpipe`, run `omarchy restart shell`: until then the shell goes on with the code it has loaded.
 
+To remove it: `omarchy plugin remove dev.reuk.heatpipe`. heatpipe itself stays as it is.
+
 ## Settings
 
 On the widget's entry in `~/.config/omarchy/shell.json`:
@@ -74,6 +76,7 @@ bun test                    # the words and colours in lib/words.js
 tests/look.sh /tmp/look     # the panel in every state of tests/states.json, as pictures, without a window
 tests/panel.sh /tmp/panel   # the real panel, opened and typed into on a desktop that nobody sees
 omarchy agent look plugin . # the icon
+bun tools/poster.ts         # draws preview.png anew, with the real panel in it
 ```
 
 `Panel.qml` has the data and what can be done, `lib/Card.qml` what the panel shows, `lib/Mark.qml` the mark.

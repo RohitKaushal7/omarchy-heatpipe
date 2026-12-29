@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Draws the panel in every state of tests/states.json without a window, and says what QML complained about:
 #   tests/look.sh OUT_DIR [Heat|Theme] [CURSOR_KEY]
+# STATES is another file of states, and SCALE another size than twice as large.
 # (omarchy agent look plugin shows the icon on the bar)
 set -euo pipefail
 plugin=$(realpath "$(dirname "$0")/..")
 out=$(mkdir -p "$1" && realpath "$1"); colors=${2:-Heat}; cursor=${3:-}
+states=$(realpath "${STATES:-$plugin/tests/states.json}"); scale=${SCALE:-2}
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 mkdir "$work/config"
 for item in "${OMARCHY_PATH:-/usr/share/omarchy}"/shell/*; do
@@ -23,7 +25,7 @@ ShellRoot {
   readonly property var all: JSON.parse(seen.text)
   readonly property var names: Object.keys(root.all.states)
   property int at: 0
-  WatchedFile { id: seen; path: "$plugin/tests/states.json" }
+  WatchedFile { id: seen; path: "$states" }
 
   // What Panel.qml is to the card.
   QtObject {
@@ -76,7 +78,7 @@ ShellRoot {
         if (root.at === root.names.length - 1) return Qt.quit()
         root.at++
         running = true
-      }, Qt.size(frame.width * 2, frame.height * 2))
+      }, Qt.size(frame.width * $scale, frame.height * $scale))
     }
   }
 }
