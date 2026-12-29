@@ -57,14 +57,12 @@ Panel {
   implicitWidth: button.visible ? button.implicitWidth : 0
   implicitHeight: button.visible ? button.implicitHeight : 0
 
-  WidgetButton {
+  // (the shared button, so that the mark is as large as every other icon)
+  BarIconButton {
     id: button
     anchors.fill: parent
     bar: root.bar
-    labelVisible: false
     hasVisualContent: !root.hideWhenIdle || root.mark !== "none" || root.opened
-    fixedWidth: vertical ? -1 : Style.bar.iconSlot
-    fixedHeight: vertical ? Style.bar.iconSlot : -1
     tooltipText: Words.tooltip(root.glance, root.mark, root.now)
     // (before the tooltip is shown, so that it counts from this moment)
     onTooltipHoveredChanged: if (tooltipHovered) root.now = Date.now()
@@ -73,11 +71,10 @@ Panel {
       else root.toggle()
     }
 
-    Mark {
-      anchors.centerIn: parent
-      width: 7 * Math.max(2, Math.round(Style.spaceReal(14) / 7))
+    iconComponent: Mark {
+      small: true
+      width: Style.bar.iconSize
       height: width
-      scale: button.pressScale
       shows: root.mark
       heat: root.glance ? root.glance.heat : []
       inTheme: root.inTheme

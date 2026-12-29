@@ -115,8 +115,8 @@ PanelKeyCatcher {
       foreground: card.ink
       fontFamily: card.host.fontFamily
       iconComponent: Mark {
-        width: 28
-        height: 28
+        width: Style.font.display
+        height: width
         shows: card.host.mark
         heat: card.detail ? card.detail.glance.heat : (card.host.glance ? card.host.glance.heat : [])
         inTheme: card.host.inTheme

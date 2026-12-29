@@ -59,6 +59,16 @@ ShellRoot {
     function toggle(): void { slot.item.toggle() }
     function cursor(): string { return slot.item.cursorKey }
     function asks(): string { return slot.item.pending ? slot.item.pending.text : "" }
+    // As large as Omarchy has a bar's icons, and in the middle.
+    function icon(): string {
+      for (var i = 0; i < slot.item.children.length; i++) {
+        var b = slot.item.children[i]
+        if (b.componentPaintedWidth === undefined) continue
+        var off = Math.max(Math.abs(b.opticalCenterErrorX), Math.abs(b.opticalCenterErrorY))
+        return b.componentPaintedWidth + " by " + b.componentPaintedHeight + " of " + Style.bar.iconSize + (off < 0.01 ? "" : ", off by " + off)
+      }
+      return "none"
+    }
     function mark(): string { return slot.item.mark }
     function notice(): string { return slot.item.notice }
   }
@@ -86,6 +96,7 @@ runs() { local n; for _ in {1..40}; do n=$(pgrep -fc "$work/bin/heatpipe status 
 write() { printf '{"v":1,"state":"%s","machines":1,"heat":[90,70,40,100,20,60],"first":null,"more":0,"goesAt":null,"needs":null,"at":%s}' "$1" "$2" > "$work/run/t" && mv "$work/run/t" "$work/run/heatpipe.json"; }
 
 until_is mark none                         # no file yet
+until_is icon "12 by 12 of 12"
 write running "$(date +%s%3N)"; until_is mark running   # it comes
 write idle "$(date +%s%3N)"; until_is mark idle         # it is replaced
 write running "$(( $(date +%s%3N) - 28000 ))"; until_is mark running; until_is mark none  # nobody writes any more
