@@ -67,11 +67,12 @@ test("a machine and a command in one line each", () => {
   expect(line({ state: "idle", goesAt: NOW + 372_000 })).toBe("idle, goes in 6:12");
   expect(line({ own: true, madeAt: null, dollars: null })).toBe("your own");
   expect(line({ state: "away" })).toBe("can't be reached");
-  expect([run(), run({ cores: null }), run({ waits: "machine" }), run({ waits: "base" })].map(w.runLine)).toEqual([
+  expect([run(), run({ cores: null }), run({ waits: "machine" }), run({ waits: "base" }), run({ waits: "room" })].map(w.runLine)).toEqual([
     "shop · 6.2 cores",
     "shop",
     "shop · waits for the machine",
     "shop · waits for the packages",
+    "shop · waits for room",
   ]);
 });
 
