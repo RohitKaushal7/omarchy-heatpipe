@@ -42,6 +42,12 @@ Panel {
   }
   readonly property var glance: Words.parse(file.text)
   onGlanceChanged: root.now = Date.now()
+  // This file is there while heatpipe is turned off, also after a restart, when nothing of heatpipe has run yet.
+  WatchedFile {
+    id: offFile
+    path: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/heatpipe/off"
+  }
+  readonly property bool isOff: offFile.text !== ""
 
   // The time as far as anything shown here goes by it. It only moves when something asks for it.
   property double now: Date.now()
@@ -62,8 +68,8 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    hasVisualContent: !root.hideWhenIdle || root.mark !== "none" || root.opened
-    tooltipText: Words.tooltip(root.glance, root.mark, root.now)
+    hasVisualContent: !root.hideWhenIdle || root.mark !== "none" || root.isOff || root.opened
+    tooltipText: Words.tooltip(root.glance, root.mark, root.now, root.isOff)
     // (before the tooltip is shown, so that it counts from this moment)
     onTooltipHoveredChanged: if (tooltipHovered) root.now = Date.now()
     onPressed: function(which) {
@@ -76,6 +82,7 @@ Panel {
       width: Style.bar.iconSize
       height: width
       shows: root.mark
+      crossed: root.isOff
       heat: root.glance ? root.glance.heat : []
       inTheme: root.inTheme
       ink: root.ink
@@ -107,6 +114,8 @@ Panel {
 
   onOpenedChanged: {
     root.now = Date.now()
+    // (a file can't be watched while its folder isn't there, as before heatpipe was ever set up)
+    offFile.reread()
     if (root.opened) {
       root.cursorKey = ""
       // What was up then may be gone. What is over stays over.
@@ -199,6 +208,12 @@ Panel {
     actor.command = p.command
     actor.running = true
   }
+  function turn() {
+    if (actor.running || root.pending) return
+    root.busyKey = "turn"
+    actor.command = ["heatpipe", root.isOff ? "on" : "off"]
+    actor.running = true
+  }
   function say(text, isError) {
     root.notice = text.replace(/^heatpipe: /, "").slice(0, 300)
     root.noticeIsError = isError
@@ -209,6 +224,7 @@ Panel {
     stderr: StdioCollector { id: said }
     onExited: function(code) {
       root.busyKey = ""
+      offFile.reread()
       root.say(said.text.trim().split("\n").pop() || (code === 0 ? "Done." : "That did not work."), code !== 0)
     }
   }

@@ -18,6 +18,8 @@ Item {
   property color urgent: Commons.Color.urgent
   // For 12 rather than 24: the gaps are wider for their size, or a square this full would look larger than the icons beside it.
   property bool small: false
+  // heatpipe is turned off: struck through, as Omarchy does with Tailscale.
+  property bool crossed: false
   readonly property real cell: width * (small ? 3 / 12 : 7 / 24)
   readonly property real gap: width * (small ? 1.5 / 12 : 1.5 / 24)
 
@@ -77,5 +79,17 @@ Item {
     radius: 0.25 * mark.cell
     color: mark.base
     Behavior on color { ColorAnimation { duration: Style.duration(240) } }
+  }
+
+  // (at this length its ends stay within the square, so the bar doesn't make the mark smaller for it)
+  Rectangle {
+    visible: mark.crossed
+    anchors.centerIn: parent
+    anchors.alignWhenCentered: false  // (a whole pixel would be off the middle)
+    width: mark.width * 1.22
+    height: Math.max(2, mark.width * 0.14)
+    radius: height / 2
+    color: mark.ink
+    rotation: -45
   }
 }

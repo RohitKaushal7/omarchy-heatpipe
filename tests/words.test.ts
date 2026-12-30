@@ -49,6 +49,11 @@ test("the panel's head", () => {
   expect(w.headline(d([machine({ state: "starting", cpus: 0 })]))).toBe("A machine is starting");
   expect(w.headline(d([]))).toBe("Nothing up");
   expect(w.headline({ ...d([machine()]), silent: true })).toBe("No word from its daemon");
+  // Turned off, with the last commands still at work, or before anything is known.
+  expect(w.headline(d([machine()]), "running", true)).toBe("Off · 1 machine finishing");
+  for (const nothing of [d([]), null]) expect(w.headline(nothing, "none", true)).toBe("Off · commands run here");
+  expect(w.tooltip(null, "none", NOW, true)).toBe("heatpipe · off");
+  expect(w.tooltip(null, "running", NOW, true)).toBe("heatpipe · off, a machine is finishing");
   expect(w.figure(d([machine({ runs: [run(), run()] }), machine({ runs: [run({ waits: "base" })] })]), NOW)).toBe("2");
   expect(w.figure(d([machine()], { state: "idle", goesAt: NOW + 371_000 }), NOW)).toBe("6:11");
   expect(w.figure(d([]), NOW)).toBe("");

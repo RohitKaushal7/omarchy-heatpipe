@@ -16,12 +16,14 @@ heatpipe's mark, always the same width. Its base is the laptop, and the six core
 | from dark purple to white | commands run: each core is a sixth of the machine's, by its load |
 | purple                   | a machine is up and idle                                |
 | red                      | something needs you, as a machine that can't be deleted |
+| struck through           | heatpipe is off, and commands run on your laptop        |
 
 With several machines the six cores stand for all of them, and the most pressing state counts. Hover for the command that has run longest. A left
 click opens the panel, a right click the full `heatpipe status` in a terminal.
 
 ## In the panel
 
+- A switch that turns heatpipe off and on, as `heatpipe off` and `heatpipe on` do. What is running on a machine finishes there
 - Each machine with the account it is in, its cores, and the commands on it, with their time and cores
 - Today in one row from midnight to midnight, coloured by the busiest moment of every five minutes. Hover for the time and the load
 - The last three commands
@@ -32,6 +34,7 @@ click opens the panel, a right click the full `heatpipe status` in a terminal.
 | `↑` `↓`   | choose a machine or a command                |
 | `x`       | stop the command, as Ctrl-C where it started |
 | `d`       | delete the machine                           |
+| `t`       | turn heatpipe off, or on again               |
 | `↵` or `o` | the full page                                |
 
 `x` and `d` ask first.
@@ -45,7 +48,7 @@ Open, it runs `heatpipe status --follow`, about 60 MB, which prints a line when 
 
 ## Install
 
-It needs a heatpipe that has `status --follow`, in the `PATH` of the shell.
+It needs a heatpipe that has `status --follow`, and `off` for the switch, in the `PATH` of the shell.
 
 ```bash
 omarchy plugin add git@github.com:RohitKaushal7/omarchy-heatpipe.git --enable
@@ -67,7 +70,7 @@ On the widget's entry in `~/.config/omarchy/shell.json`:
 | Key            | Default  |                                                                                 |
 | -------------- | -------- | ------------------------------------------------------------------------------- |
 | `colors`       | `"Heat"` | `"Heat"` shows load as a thermal camera does, `"Theme"` in your theme's colours |
-| `hideWhenIdle` | `false`  | Hide the icon while no machine is up                                            |
+| `hideWhenIdle` | `false`  | Hide the icon while no machine is up and heatpipe is on                                          |
 
 ## Working on it
 

@@ -45,6 +45,7 @@ PanelKeyCatcher {
     } else if (t === "x") host.ask("stop")
     else if (t === "d") host.ask("delete")
     else if (t === "o") host.openPage()
+    else if (t === "t") host.turn()
   }
 
   // The panel's colours of load: the mark has them already.
@@ -123,22 +124,40 @@ PanelKeyCatcher {
     PanelHero {
       width: parent.width
       title: "heatpipe"
-      meta: Words.headline(card.detail, card.host.mark)
+      meta: Words.headline(card.detail, card.host.mark, card.host.isOff)
       foreground: card.ink
       fontFamily: card.host.fontFamily
       iconComponent: Mark {
         width: Style.font.display
         height: width
         shows: card.host.mark
+        crossed: card.host.isOff
         heat: card.detail ? card.detail.glance.heat : (card.host.glance ? card.host.glance.heat : [])
         inTheme: card.host.inTheme
         ink: card.ink
         urgent: card.host.urgent
       }
-      trailingControl: Label {
-        text: Words.figure(card.detail, card.host.now)
-        font.pixelSize: Style.font.displayLarge
-        font.bold: true
+      trailingControl: Row {
+        spacing: Style.space(6)
+        Label {
+          anchors.verticalCenter: parent.verticalCenter
+          text: Words.figure(card.detail, card.host.now)
+          font.pixelSize: Style.font.displayLarge
+          font.bold: true
+        }
+        ToggleSwitch {
+          id: power
+          anchors.verticalCenter: parent.verticalCenter
+          checked: !card.host.isOff
+          busy: card.host.busyKey !== ""
+          foreground: card.ink
+          onToggled: card.host.turn()
+          PanelToolTip {
+            visible: power.containsMouse
+            fontFamily: card.host.fontFamily
+            text: card.host.isOff ? "Turn heatpipe on" : "Turn heatpipe off: commands run here"
+          }
+        }
       }
     }
 
@@ -265,7 +284,7 @@ PanelKeyCatcher {
     Small {
       id: keys
       visible: !!card.detail
-      text: (card.host.canStop ? "x stop   " : "") + (card.host.canDelete ? "d delete   " : "") + (card.host.targets.length > 0 && !card.host.target ? "↓ choose   " : "") + "↵ full page"
+      text: (card.host.canStop ? "x stop   " : "") + (card.host.canDelete ? "d delete   " : "") + (card.host.targets.length > 0 && !card.host.target ? "↓ choose   " : "") + (card.host.isOff ? "t turn on   " : "t turn off   ") + "↵ full page"
     }
   }
 

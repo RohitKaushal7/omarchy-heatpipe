@@ -12,6 +12,8 @@ done
 cat > "$work/bin/heatpipe" <<SH
 #!/usr/bin/env bash
 echo "\$*" >> "$work/calls"
+[[ \$* == off ]] && { mkdir -p "$work/data/heatpipe"; echo off > "$work/data/heatpipe/off"; echo 'heatpipe: turned off.' >&2; exit 0; }
+[[ \$* == on ]] && { rm "$work/data/heatpipe/off"; echo 'heatpipe: turned on.' >&2; exit 0; }
 [[ \$* == "status --follow" ]] || { echo 'heatpipe: "cargo build --release" is asked to stop.' >&2; exit 0; }
 while :; do
   jq -c --argjson by "\$(( \$(date +%s%3N) - \$(jq .now "$plugin/tests/states.json") ))" \
@@ -70,6 +72,7 @@ ShellRoot {
       return "none"
     }
     function mark(): string { return slot.item.mark }
+    function off(): string { return String(slot.item.isOff) }
     function notice(): string { return slot.item.notice }
   }
 }
@@ -78,7 +81,7 @@ cat > "$work/sway" <<'CONF'
 output HEADLESS-1 resolution 900x760 scale 1
 xwayland disable
 CONF
-export XDG_RUNTIME_DIR=$work/run PATH=$work/bin:$PATH
+export XDG_RUNTIME_DIR=$work/run XDG_DATA_HOME=$work/data PATH=$work/bin:$PATH
 # (no bus: the desktop's own services have no business in here)
 export DBUS_SESSION_BUS_ADDRESS=unix:path=/nowhere
 unset WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE SWAYSOCK
@@ -109,8 +112,12 @@ type n; until_is asks ""
 type xy; until_is notice '"cargo build --release" is asked to stop.'
 type d; until_is asks "Delete kvqmna? It is running 3 commands."
 type y; sleep 0.5
+type t; until_is off true; until_is notice "turned off."; sleep 0.3; grim "$out/off.png"  # the switch, and its folder wasn't there before
+type t; until_is off false
+heatpipe off 2> /dev/null; until_is off true; until_is icon "12 by 12 of 12"  # from elsewhere, and the mark stays as large
+heatpipe on 2> /dev/null; until_is off false
 type -k Escape; runs 0
-want=$'status --follow\nstop 7be2f4\ndown --force heatpipe-kvqmna'
-if [[ $(cat "$work/calls") == "$want" ]]; then echo "ok    heatpipe was called three times, as it should be"; else echo "WRONG calls:"; cat "$work/calls"; failed=1; fi
+want=$'status --follow\nstop 7be2f4\ndown --force heatpipe-kvqmna\noff\non\noff\non'
+if [[ $(cat "$work/calls") == "$want" ]]; then echo "ok    heatpipe was called as it should be"; else echo "WRONG calls:"; cat "$work/calls"; failed=1; fi
 grep -E "WARN|ERROR" "$work/log" | grep -F "$plugin" | sort -u && failed=1
 exit $failed

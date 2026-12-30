@@ -36,6 +36,8 @@ ShellRoot {
     property double now: root.all.now
     property var day: Words.stretches(detail.today.steps, 288)
     property bool inTheme: "$colors" === "Theme"
+    property bool isOff: detail.isOff === true
+    function turn() {}
     property color urgent: Commons.Color.urgent
     property string fontFamily: Style.font.family
     property string failure: ""
