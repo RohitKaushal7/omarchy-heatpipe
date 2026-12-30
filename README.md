@@ -48,10 +48,16 @@ Open, it runs `heatpipe status --follow`, about 60 MB, which prints a line when 
 
 ## Install
 
-It needs a heatpipe that has `status --follow`, and `off` for the switch, in the `PATH` of the shell.
+You need [heatpipe](https://github.com/RohitKaushal7/heatpipe) 0.2.0 or later, set up with `heatpipe init`:
 
 ```bash
-omarchy plugin add git@github.com:RohitKaushal7/omarchy-heatpipe.git --enable
+npm install -g heatpipe     # or: bun add -g heatpipe
+```
+
+Then add the plugin:
+
+```bash
+omarchy plugin add https://github.com/RohitKaushal7/omarchy-heatpipe.git --enable
 omarchy bar move dev.reuk.heatpipe --section right --after omarchy.agents
 ```
 
